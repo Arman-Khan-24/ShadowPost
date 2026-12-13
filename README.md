@@ -1,10 +1,6 @@
 <div align="center">
 <a name="readme-top"></a>
 
-![ShadowPost — Encrypted messages. Real delivery tests.](docs/assets/banner.svg)
-
-<img src="web/assets/logo.png" alt="ShadowPost logo" width="80">
-
 # ShadowPost
 
 **Hide an encrypted message. Study what survives delivery.**
@@ -17,8 +13,6 @@ A Python research platform combining native JPEG DCT embedding, AES-256-GCM, and
 [![Python 3.12 or later][python-badge]](pyproject.toml)
 [![MIT license][license-badge]](LICENSE)
 [![Research project][research-badge]](CURRENT_STATE.md)
-[![Native JPEG DCT][dct-badge]](src/shadowpost/dct_codec.py)
-[![FastAPI][fastapi-badge]](src/shadowpost/api.py)
 
 <sub>Built by Arman Khan · Aryan Terha · Aditya Shakya · Divyani Waikar · Shreya Prasad</sub>
 
@@ -28,9 +22,14 @@ A Python research platform combining native JPEG DCT embedding, AES-256-GCM, and
 
 <div align="center">
 
-![ShadowPost delivery profile cards from the current application](docs/screenshots/platform_profiles.png)
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screenshots/encode_instagram.png" alt="Actual ShadowPost encoder with a JPEG cover, demonstration message, and passphrase"></td>
+    <td width="50%" valign="top"><img src="docs/screenshots/decode_success.png" alt="Actual ShadowPost decoder displaying the recovered demonstration message"></td>
+  </tr>
+</table>
 
-<sub>Actual application screenshots. Profiles condition the cover before the encrypted payload is embedded.</sub>
+<sub>The application encoder and authenticated decoder. This local round trip does not establish recovery after a platform upload.</sub>
 
 </div>
 
@@ -97,27 +96,13 @@ This is an in-progress research project. Platform presets are experimental, and 
 
 Select a delivery profile, upload a JPEG cover, enter a UTF-8 message and passphrase, and download the stego JPEG. The selected profile conditions the cover before embedding; the app checks whether the message fits the resulting image.
 
-<div align="center">
-
-<img src="docs/screenshots/encode_instagram.png" alt="ShadowPost Instagram encoder with a JPEG cover, demonstration message, and passphrase" width="560">
-
-</div>
-
 ### 02 · Recover from the received file
 
 Download the delivered JPEG and decode it with the same passphrase. Extraction and Reed–Solomon recovery run before AES-GCM authentication; the app reports authentication, capacity, and decode errors.
 
-<div align="center">
-
-<img src="docs/screenshots/decode_success.png" alt="ShadowPost decoder displaying the authenticated message from a local round trip" width="560">
-
-<sub>These screenshots show the existing application and a local encode/decode demonstration. They do not establish social-platform recovery rates.</sub>
-
-</div>
-
 ## Before and after platform testing
 
-[![ShadowPost research: 270 archived delivery trials across six delivery modes, AES-256-GCM encryption, and RS(48,32) error correction](docs/assets/research.svg)](results/README.md)
+[![Exact recovery in the archived study: Discord and WhatsApp Document 45 of 45, Telegram 36 of 45, Twitter/X, Instagram and WhatsApp Image 0 of 45](docs/assets/delivery-results.svg)](results/README.md)
 
 The preserved **August–September 2026 study contains 270 records: 45 per delivery mode**. Counts below come from the canonical CSV's `success` field. The author's **13 November 2026 manual retests** reported recovery on five modes; WhatsApp Image still failed.
 
@@ -440,8 +425,6 @@ Released under the [MIT License](LICENSE).
 
 [Get started](#setup) · [Explore the source][repo-link] · [Back to top](#readme-top)
 
-<sub>README presentation inspired by <a href="https://github.com/lobehub/lobehub#readme">LobeHub</a>.</sub>
-
 </div>
 
 <!-- Links -->
@@ -451,8 +434,6 @@ Released under the [MIT License](LICENSE).
 [pulls-link]: https://github.com/Arman-Khan-24/ShadowPost/pulls
 [author-link]: https://github.com/Arman-Khan-24
 [paper-link]: research/papers/ShadowPost_IEEE_Paper.pdf
-[python-badge]: https://img.shields.io/badge/Python-3.12%2B-56e6d5?style=flat-square&labelColor=111c25&logo=python&logoColor=white
-[license-badge]: https://img.shields.io/badge/License-MIT-9af2b2?style=flat-square&labelColor=111c25
-[research-badge]: https://img.shields.io/badge/Status-Research-56e6d5?style=flat-square&labelColor=111c25
-[dct-badge]: https://img.shields.io/badge/Embedding-Native_JPEG_DCT-56e6d5?style=flat-square&labelColor=111c25
-[fastapi-badge]: https://img.shields.io/badge/FastAPI-009688?style=flat-square&labelColor=111c25&logo=fastapi&logoColor=white
+[python-badge]: https://img.shields.io/badge/Python-3.12%2B-555
+[license-badge]: https://img.shields.io/badge/License-MIT-555
+[research-badge]: https://img.shields.io/badge/Status-Research-555
