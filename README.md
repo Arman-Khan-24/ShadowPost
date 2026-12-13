@@ -9,16 +9,18 @@
 
 **Hide an encrypted message. Study what survives delivery.**
 
-Native-JPEG steganography with AES-256-GCM, Reed–Solomon recovery,<br/>
-and experimental profiles for social-media image delivery.
+Hide encrypted text inside a JPEG, then examine what survives upload and delivery.<br/>
+A Python research platform combining native JPEG DCT embedding, AES-256-GCM, and Reed–Solomon recovery.
 
-[**Get started**](#setup) · [**Features**](#features) · [**Results**](#before-and-after-platform-testing) · [**Research paper**][paper-link] · [**Report an issue**][issues-link]
+[**Get started**](#setup) · [**Features**](#features) · [**Screenshots**](#the-platform) · [**Results**](#before-and-after-platform-testing) · [**Research paper**][paper-link] · [**Report an issue**][issues-link]
 
 [![Python 3.12 or later][python-badge]](pyproject.toml)
 [![MIT license][license-badge]](LICENSE)
 [![Research project][research-badge]](CURRENT_STATE.md)
 [![Native JPEG DCT][dct-badge]](src/shadowpost/dct_codec.py)
-[![GitHub stars][stars-badge]][stars-link]
+[![FastAPI][fastapi-badge]](src/shadowpost/api.py)
+
+<sub>Built by Arman Khan · Aryan Terha · Aditya Shakya · Divyani Waikar · Shreya Prasad</sub>
 
 </div>
 
@@ -40,6 +42,8 @@ and experimental profiles for social-media image delivery.
 - [The platform](#the-platform)
 - [Before and after platform testing](#before-and-after-platform-testing)
 - [What we customized](#what-we-customized)
+- [Engineering highlights](#engineering-highlights)
+- [Technology stack](#technology-stack)
 - [Setup](#setup)
 - [Usage](#usage)
 - [Architecture](#architecture)
@@ -48,7 +52,7 @@ and experimental profiles for social-media image delivery.
 - [Known limitations and open problems](#known-limitations-and-open-problems)
 - [FAQ](#faq)
 - [Contributing](#contributing)
-- [License and author](#license-and-author)
+- [Project team and license](#project-team-and-license)
 
 </details>
 
@@ -157,6 +161,30 @@ The profiles configure RGB JPEG output, 4:4:4 chroma sampling, and a target grid
 All application profiles share **AES-256-GCM, RS(48,32), two DCT pairs per luminance block, and gap 6**. The original lab scripts retain **gap 24**. These are experimental presets, rather than specifications supplied by the platforms.
 
 The exact settings are in [`src/shadowpost/profiles.py`](src/shadowpost/profiles.py).
+
+## Engineering highlights
+
+| Challenge | Implementation | Explore the source |
+| :--- | :--- | :--- |
+| Work inside the JPEG representation | Read and write quantized luminance DCT coefficients through jpeglib. Pairwise magnitude ordering carries each bit without a spatial re-encoding step during embedding. | [DCT codec](src/shadowpost/dct_codec.py) |
+| Keep message contents confidential and authenticated | Derive a 32-byte key with scrypt and encrypt with AES-256-GCM using a fresh nonce. Decoding authenticates the recovered container before returning text. | [Cryptographic container](src/shadowpost/crypto.py) |
+| Recover within a defined error budget | Split framed data into RS(48,32) codewords, adding 16 parity bytes to each 32-byte chunk. The decoder attempts correction before authentication. | [Error correction](src/shadowpost/ecc.py) |
+| Reject messages that do not fit | Calculate usable luminance blocks and complete codeword capacity after cover conditioning, accounting for the length prefix, nonce, and authentication tag. | [Encoding/decoding pipeline](src/shadowpost/pipeline.py) |
+| Adapt conditioning without duplicating the codec | Profiles configure dimensions, cropping, JPEG quality, and coefficient gap while sharing encryption, framing, and embedding logic. | [Platform profiles](src/shadowpost/profiles.py) |
+| Make research claims inspectable | Keep the canonical delivery CSV, experiment scripts, archived figures, and later manual observations separately identifiable. | [Recorded results](results/README.md) · [Experiments](experiments/README.md) |
+
+The central research question is delivery survivability. Encryption, successful local recovery, and resistance to steganalysis are separate properties; the recorded delivery outcomes and open problems are described above and below.
+
+## Technology stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| Runtime and API | Python 3.12+, FastAPI, Uvicorn, multipart uploads |
+| Browser interface | HTML, CSS, and JavaScript; served by FastAPI locally, with a separate Vercel frontend configuration |
+| JPEG processing | jpeglib for native coefficient access, NumPy for coefficient/bit arrays, Pillow for cover conditioning |
+| Cryptography and recovery | `cryptography` AES-GCM/scrypt, `reedsolo` Reed–Solomon codewords |
+| Research | CSV trial records, pandas, SciPy, Matplotlib, archived paper and figures |
+| Verification | pytest, FastAPI TestClient, generated JPEG fixtures, experiment and delivery scripts |
 
 ## Setup
 
@@ -276,6 +304,25 @@ flowchart LR
 | [`api.py`](src/shadowpost/api.py) | FastAPI upload/download boundary and browser interface routes |
 
 <details>
+<summary><strong>Repository structure</strong></summary>
+
+```text
+ShadowPost/
+├── src/shadowpost/        # Codec, cryptography, ECC, profiles, pipeline, API
+├── web/                  # Browser interface and static assets
+├── tests/                # API integration and regression checks
+├── experiments/          # DCT, error-correction, encryption, delivery experiments
+├── results/              # Preserved trial records and research artifacts
+├── research/             # Archived paper source, PDF, and figures
+├── scripts/              # Analysis, charts, and research support tools
+├── docs/                 # Application screenshots and README assets
+├── app.py                # ASGI entry point
+└── Dockerfile            # Python 3.12 API container
+```
+
+</details>
+
+<details>
 <summary><strong>Protocol details</strong></summary>
 
 - scrypt derives a **32-byte key** using a fixed public versioned protocol salt. AES-GCM uses a fresh **12-byte nonce** and a **16-byte authentication tag**.
@@ -373,11 +420,19 @@ Contributions are welcome, especially work on WhatsApp Image delivery, coefficie
 
 [**Report a bug**][issues-link] · [**Open a pull request**][pulls-link]
 
-## License and author
+## Project team and license
 
-[MIT License](LICENSE) · Copyright © 2026 Arman Rizwan Khan and ShadowPost Project Contributors.
+ShadowPost is a collaborative project built by:
 
-Author: [Arman Khan][author-link].
+- **[Arman Khan][author-link]**
+- **Aryan Terha**
+- **Aditya Shakya**
+- **Divyani Waikar**
+- **Shreya Prasad**
+
+The [archived research paper][paper-link] provides the accompanying research context and author information.
+
+Released under the [MIT License](LICENSE).
 
 <div align="center">
 
@@ -394,11 +449,10 @@ Author: [Arman Khan][author-link].
 [repo-link]: https://github.com/Arman-Khan-24/ShadowPost
 [issues-link]: https://github.com/Arman-Khan-24/ShadowPost/issues
 [pulls-link]: https://github.com/Arman-Khan-24/ShadowPost/pulls
-[stars-link]: https://github.com/Arman-Khan-24/ShadowPost/stargazers
 [author-link]: https://github.com/Arman-Khan-24
 [paper-link]: research/papers/ShadowPost_IEEE_Paper.pdf
 [python-badge]: https://img.shields.io/badge/Python-3.12%2B-56e6d5?style=flat-square&labelColor=111c25&logo=python&logoColor=white
 [license-badge]: https://img.shields.io/badge/License-MIT-9af2b2?style=flat-square&labelColor=111c25
 [research-badge]: https://img.shields.io/badge/Status-Research-56e6d5?style=flat-square&labelColor=111c25
 [dct-badge]: https://img.shields.io/badge/Embedding-Native_JPEG_DCT-56e6d5?style=flat-square&labelColor=111c25
-[stars-badge]: https://img.shields.io/github/stars/Arman-Khan-24/ShadowPost?style=flat-square&label=Stars&color=56e6d5&labelColor=111c25
+[fastapi-badge]: https://img.shields.io/badge/FastAPI-009688?style=flat-square&labelColor=111c25&logo=fastapi&logoColor=white
